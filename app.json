@@ -22,12 +22,18 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/universal_logo.png",
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "package": "com.kyleag.universalgame"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "20469c54-2db5-40e0-ae35-0b154d806bd5"
+      }
     }
   }
 }
