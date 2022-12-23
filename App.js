@@ -111,6 +111,7 @@ function Turn(props) {
               blurOnSubmit={false}
               style={{ borderWidth: 1, marginTop: 20, height: 80, fontSize: 30, padding: 10, autoComplete: 'off', textAlign: 'center'}}
               value={text}
+              placeholder={"Enter bid here:"}
               >
         </TextInput>
         <Text style={{ fontSize: 31, textAlign: 'center', marginTop: 20 }}>Current Bids: {props.currentBids} / {props.numCards}</Text>
