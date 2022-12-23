@@ -22,7 +22,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/universal_logo1.png",
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.kyleag.universalgame"

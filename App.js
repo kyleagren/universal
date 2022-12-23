@@ -5,16 +5,21 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 
 function Score(props) {
+  // This is the component that asks everyone if they got their bid and computes the score
   const [numTimesScored, setNumTimesScored] = React.useState(0);
 
   const isWinner = () => {
+    // Function of the Score component that runs the calculations for when someone correctly guesses their bid.
     setNumTimesScored(numTimesScored + 1);
     let bid = props.bids[props.currentPlayerIndex];
     props.calculateScore(bid, props.currentPlayerIndex);
+    // Tells other components that the turn is over
     props.turnEnds();
     if (numTimesScored == props.players.length - 1) {
+      // Tells other components that the hand is over
       props.handleIsNextHand(true);
       props.handEnds("score");
+      // resets variables for the next hand
       setNumTimesScored(0);
       const emptyBids = [];
       for (let i = 0; i < props.players.length; i++) {
@@ -25,11 +30,15 @@ function Score(props) {
   }
 
   const isLoser = () => {
+    // Function of the Score component that runs the calculations for when someone incorrectly guesses their bid. 
     setNumTimesScored(numTimesScored + 1);
+    // Tells other components that the turn is over
     props.turnEnds();
     if (numTimesScored == props.players.length - 1) {
+      // Tells other components that the hand is over
       props.handleIsNextHand(true);
       props.handEnds("score");
+      // resets variables for the next hand
       setNumTimesScored(0);
       const emptyBids = [];
       for (let i = 0; i < props.players.length; i++) {
@@ -39,21 +48,26 @@ function Score(props) {
     }
   }
 
+  // returns what will be rendered
   return(
     <View>
-      <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 60, marginTop: 40 }}>{props.players[props.currentPlayerIndex]} bid {props.bids[props.currentPlayerIndex]} tricks.</Text>
-      <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 60, marginTop: 40 }}> Did {props.players[props.currentPlayerIndex]} get their bid?</Text>
+      {props.bids[props.currentPlayerIndex] > 1 &&
+      <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 60, marginTop: 40 }}>{props.players[props.currentPlayerIndex]}: {props.bids[props.currentPlayerIndex]} tricks?</Text>
+      }
+      {props.bids[props.currentPlayerIndex] <= 1 &&
+      <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 60, marginTop: 40 }}>{props.players[props.currentPlayerIndex]}: {props.bids[props.currentPlayerIndex]} trick?</Text>
+      }
       <View style={{flexDirection: 'row', height: 100, justifyContent: 'space-between',}}>
         <View style={{ flex: 1, marginRight: 20 }}>
           <Button 
-          title="No" 
+          title="Loser" 
           color={'red'}
           onPress={isLoser}
           />
         </View>
         <View style={{ flex: 1, marginLeft: 20 }}>
           <Button 
-          title="Yes" 
+          title="Winner" 
           color={'green'}
           onPress={isWinner}
           />
@@ -64,16 +78,20 @@ function Score(props) {
 }
 
 function Turn(props) {
+  // This is the component that gets and tracks the bid for each turn
   const [text, setText] = React.useState("");
 
   const processBid = () => {
+    // Gets the current text from the input field and converts it to a number that we can work with
     let bid = parseInt(text);
+    // Validates that the bid complies with the rules if it's the last players turn
     if (props.currentPlayerIndex == props.dealerIndex) {
       if (bid + props.currentBids == props.numCards) {
         alert("The total number of bids may not equal the number of cards in the hand.");
         setText("");
         return
       }
+      // If the bid is a number, proceed with logic, otherwise do nothing until a valid bid is entered
       else if (!isNaN(bid)) {
         props.updateBids(bid);
         props.turnEnds();
@@ -87,6 +105,7 @@ function Turn(props) {
         return
       }
     }
+    // If the bid was valid, pass the bids to other components and tell them the turn is over
     if (!isNaN(bid)) {
       props.updateBids(bid);
       props.turnEnds();
@@ -130,26 +149,30 @@ function Hand(props) {
   const turnEnds = () => {
     if (turnNumber < props.players.length - 1) {
       setTurnNumber(turnNumber + 1);
+      // Ensures turns are cyclical and start back over with the first player
       props.setCurrentPlayerIndex(props.currentPlayerIndex < props.players.length - 1 ? props.currentPlayerIndex + 1 : 0);
     }
     else {
-        setTurnNumber(0);
-        props.handEnds("turn");
-        setCurrentBids(0);
+      //  resets variables for start of a new turn
+      setTurnNumber(0);
+      props.handEnds("turn");
+      setCurrentBids(0);
     }
   }
 
   const handleIsNextHand = (val) => {
+    // tells other components that the hand is over
     setIsNextHand(val);
-
   }
 
   const updateBids = (bid) => {
+    // gets info from other components and updates bids
     setCurrentBids(currentBids + bid);
     trackBids(bid, props.currentPlayerIndex);
   }
 
   const trackBids = (bid, idx) => {
+    // sets the bid numbers with the info received from the other components
     let newBids = props.bids;
     for (let i = 0; i < props.players.length; i++) {
       if (i == idx){
@@ -164,7 +187,7 @@ function Hand(props) {
     <View>
       {isNextHand &&
       <View>
-        <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 20, }}>{props.players[props.dealerIndex]}, deal {numCards} cards.</Text>
+        <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 20, }}>{props.players[props.dealerIndex]}, deal {numCards}</Text>
         <View style={{borderWidth: 1}}></View>
         </View>
         }
@@ -234,6 +257,7 @@ function GameScreen({ navigation, route }) {
   const game = [8, 7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 8];
 
   const validatePlayers = () => { 
+    // makes sure the number of players is valid
     let num = parseInt(text);
     if ((num < 2 || num > 6) || isNaN(num)) {
       setText("");
@@ -245,6 +269,7 @@ function GameScreen({ navigation, route }) {
   }
 
   const createPlayer = () => {
+    // gets text from input field and uses it to create a player
     let name = text;
     if (text != "") {
       setPlayerIndex(playerIndex + 1);
@@ -253,6 +278,7 @@ function GameScreen({ navigation, route }) {
       setBids((prevBids) => ([...prevBids, 0]));
       setText("");
       if (playerIndex == numPlayers - 1) {
+        // starts game once all players are created
         setCurrentPlayerIndex(dealerIndex + 1);
         setIsGameStarted(true);
       }
@@ -269,8 +295,10 @@ function GameScreen({ navigation, route }) {
   }
 
   const handEnds = (handType) => {
+    // resets things after the hand so that scoring can commence
     let newDealerIndex = 0;
     let tempIndex = 0;
+    // if the turn just ended, reset with same positions so that we can score
     if (handType == "turn") {
       setIsHandInProgress(false);
       setCurrentPlayerIndex(dealerIndex < numPlayers ? dealerIndex + 1 : 0);
@@ -279,6 +307,7 @@ function GameScreen({ navigation, route }) {
         setCurrentPlayerIndex(0);
       }
     }
+    // if scoring is over, reset things with the next hand in mind. 
     else if (handType == "score") {
       if (dealerIndex < numPlayers - 1) {
         setDealerIndex(dealerIndex + 1);
@@ -307,6 +336,7 @@ function GameScreen({ navigation, route }) {
 
 const calculateScore = (score, idx) => {
   const newScores = scores.map((item, i) => {
+    // updates the scores if someone got their bid
     if (i === idx) {
       return item + score + 10;
     }
@@ -322,8 +352,8 @@ const calculateScore = (score, idx) => {
         {(numPlayers < 2 || numPlayers > 6) &&
           <View style={{flex: 2, alignItems: 'center', }}>
           <View>
-                <Text style={{ fontWeight: 'bold', textAlign: 'center', fontSize: 40, paddingBottom: 30 }}>Welcome to Universal!</Text>
-            <Text style={{ fontSize: 30, textAlign: 'center' }}>How many players are there?</Text>
+                <Text style={{ fontWeight: 'bold', textAlign: 'center', fontSize: 40, paddingBottom: 30 }}>~Universal~</Text>
+            <Text style={{ fontSize: 30, textAlign: 'center' }}>Number of Players:</Text>
             <TextInput 
             onChangeText={ setText } 
             onSubmitEditing={ validatePlayers }
@@ -340,8 +370,8 @@ const calculateScore = (score, idx) => {
             {(playerIndex < numPlayers) &&
             <View style={{flex: 2, alignItems: 'center', }}>
               <View>
-                <Text style={{ fontWeight: 'bold', textAlign: 'center', fontSize: 40, paddingBottom: 30 }}>Welcome to Universal!</Text>
-                <Text style={{ fontSize: 30, textAlign: 'center' }}>Enter Player {playerIndex + 1}'s name</Text>
+                <Text style={{ fontWeight: 'bold', textAlign: 'center', fontSize: 40, paddingBottom: 30 }}>~Universal~</Text>
+                <Text style={{ fontSize: 30, textAlign: 'center' }}>Player {playerIndex + 1}'s name</Text>
                 <TextInput 
                 blurOnSubmit={false}
                 onChangeText={ setText } 
@@ -474,6 +504,7 @@ function App() {
   );
 }
 
+// basically the CSS
 const styles = StyleSheet.create({
   scorecardButton: {
     flex: 1,
@@ -515,15 +546,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'aqua',
   },
   headerText : { 
-    fontSize: 40, 
+    fontSize: 30, 
     fontWeight: 'bold', 
   },
   scoreCardText : { 
-    fontSize: 40, 
+    fontSize: 30, 
     fontWeight: 'bold', 
   },
   scoreCardScore : {
-    fontSize: 60,
+    fontSize: 45,
     fontWeight: 'bold',
   }
 });
