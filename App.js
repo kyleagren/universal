@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Button, View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
 import { CurrentRenderContext, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { DeviceEventEmitter } from 'react-native';
 
 
 function Score(props) {
@@ -256,6 +257,16 @@ function GameScreen({ navigation, route }) {
   
   const game = [8, 7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 8];
 
+  DeviceEventEmitter.addListener("event.scoreEdited", (eventData) => handleScoreEdit(eventData));
+
+  const handleScoreEdit = (data) => {
+    let idx = data.editingIndex;
+    let score = data.score;
+    let tempScores = scores;
+    tempScores[idx] = score;
+    setScores(tempScores);
+  }
+
   const validatePlayers = () => { 
     // makes sure the number of players is valid
     let num = parseInt(text);
@@ -432,14 +443,29 @@ const calculateScore = (score, idx) => {
 
 function ScoresScreen({ navigation, route }) {
   const { numPlayers, players, scores, bids } = route.params;
+  const [isEditing, setIsEditing] = React.useState(false);
+  const [editingIndex, setEditingIndex] = React.useState(-1);
+  const [text, setText] = React.useState("");
 
   const rows = [];
+
+  const updateScore = () => {
+    let score = parseInt(text);
+    DeviceEventEmitter.emit("event.scoreEdited", {score, editingIndex});
+    setIsEditing(false);
+    navigation.goBack()
+  }
+
+  const updateEditing = (idx) => {
+    setEditingIndex(idx);
+    setIsEditing(true);
+  }
 
   for (let i = 0; i < numPlayers; i++) {
     rows.push(
     <View key={i} style={styles.scoreCardRow}>
       <View style={styles.scoreCardColumn1}>
-        <Text style={styles.scoreCardText}>{players[i]}</Text>
+        <Text onPress={() => {updateEditing(i)}}style={styles.scoreCardText}>{players[i]}</Text>
       </View>
       <View style={styles.scoreCardColumn2}>
         <Text style={styles.scoreCardScore}>{bids[i]}</Text>
@@ -453,19 +479,36 @@ function ScoresScreen({ navigation, route }) {
 
 
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: 5, marginBottom: 5,}}>
-      <View  style={styles.headerRow}>
-        <View style={styles.scoreCardColumn1}>
-          <Text style={styles.headerText}>Name</Text>
+    <View style={{ flex: 1}}>
+      {isEditing &&
+        <View>
+        <Text style={{ fontSize: 30, textAlign: 'center' }}>{players[editingIndex]}'s New Score:</Text>
+        <TextInput 
+        onChangeText={ setText } 
+        onSubmitEditing={ updateScore }
+        keyboardType="number-pad" 
+        style={{ borderWidth: 1, marginTop: 20, height: 80, fontSize: 30, padding: 10, autoComplete: 'off', textAlign: 'center'}}
+        value={text}
+        placeholder={"Current score: " + scores[editingIndex]}
+        ></TextInput>
         </View>
-        <View style={styles.scoreCardColumn2}>
-          <Text style={styles.headerText}>Bid</Text>
+      }
+      {!isEditing &&
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: 5, marginBottom: 5,}}>
+        <View  style={styles.headerRow}>
+          <View style={styles.scoreCardColumn1}>
+            <Text style={styles.headerText}>Name</Text>
+          </View>
+          <View style={styles.scoreCardColumn2}>
+            <Text style={styles.headerText}>Bid</Text>
+          </View>
+          <View style={styles.scoreCardColumn2}>
+            <Text style={styles.headerText}>Score</Text>
+          </View>
         </View>
-        <View style={styles.scoreCardColumn2}>
-          <Text style={styles.headerText}>Score</Text>
-        </View>
-    </View>
-      {rows}
+        {rows}
+      </View>
+      }
     </View>
   );
 }

@@ -4,7 +4,7 @@
     "slug": "universal-game",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/universal_logo1.png",
+    "icon": "./assets/universal_logo3.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
@@ -22,7 +22,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/universal_logo1.png",
+        "foregroundImage": "./assets/universal_logo3.png",
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.kyleag.universalgame"
