@@ -52,7 +52,7 @@ function Score(props) {
   // returns what will be rendered
   return(
     <View>
-      {props.bids[props.currentPlayerIndex] > 1 &&
+      {(props.bids[props.currentPlayerIndex] > 1 || props.bids[props.currentPlayerIndex] == 0) &&
       <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 60, marginTop: 40 }}>{props.players[props.currentPlayerIndex]}: {props.bids[props.currentPlayerIndex]} tricks?</Text>
       }
       {props.bids[props.currentPlayerIndex] <= 1 &&
