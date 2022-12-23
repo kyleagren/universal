@@ -54,6 +54,7 @@ function Score(props) {
         <View style={{ flex: 1, marginLeft: 20 }}>
           <Button 
           title="Yes" 
+          color={'green'}
           onPress={isWinner}
           />
         </View>
