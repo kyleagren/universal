@@ -477,8 +477,8 @@ function App() {
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Game">
-        <Stack.Screen name="Game" component={GameScreen}options={{
-          title: 'Game',
+        <Stack.Screen name="Game" component={GameScreen} options={{
+          title: 'Universal',
           headerTitleAlign: 'center',
           headerStyle: {
             backgroundColor: '#0006bd', 
