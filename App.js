@@ -391,6 +391,7 @@ const calculateScore = (score, idx) => {
                 >
 
               </TextInput>
+              <Text>Players: {players.join(', ')}</Text>
             </View>
           </View>
           }
