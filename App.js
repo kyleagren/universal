@@ -55,7 +55,7 @@ function Score(props) {
       {(props.bids[props.currentPlayerIndex] > 1 || props.bids[props.currentPlayerIndex] == 0) &&
       <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 60, marginTop: 40 }}>{props.players[props.currentPlayerIndex]}: {props.bids[props.currentPlayerIndex]} tricks?</Text>
       }
-      {props.bids[props.currentPlayerIndex] <= 1 &&
+      {props.bids[props.currentPlayerIndex] == 1 &&
       <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 60, marginTop: 40 }}>{props.players[props.currentPlayerIndex]}: {props.bids[props.currentPlayerIndex]} trick?</Text>
       }
       <View style={{flexDirection: 'row', height: 100, justifyContent: 'space-between',}}>
@@ -123,20 +123,19 @@ function Turn(props) {
 
   return (
     <View>
-      <View>
-        <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 20, marginTop: 20}}>{props.players[props.currentPlayerIndex]}'s bid:</Text>
+      <View style={{flexDirection: 'row'}}>
+        <Text style={{ fontSize: 35, textAlign: 'center', marginBottom: 20, marginTop: 20}}>{props.players[props.currentPlayerIndex]}'s bid: </Text>
         <TextInput 
               onChangeText={ setText } 
               onSubmitEditing={ processBid }
               keyboardType="number-pad" 
               blurOnSubmit={false}
-              style={{ borderWidth: 1, marginTop: 20, height: 80, fontSize: 30, padding: 10, autoComplete: 'off', textAlign: 'center'}}
+              style={{ borderWidth: 1, marginTop: 20, height: 60, width: 60, fontSize: 35, padding: 10, autoComplete: 'off', textAlign: 'center'}}
               value={text}
-              placeholder={"Enter bid here:"}
               >
         </TextInput>
-        <Text style={{ fontSize: 31, textAlign: 'center', marginTop: 20 }}>Current Bids: {props.currentBids} / {props.numCards}</Text>
       </View>
+        <Text style={{ fontSize: 31, textAlign: 'center', marginTop: 20 }}>Current Bids: {props.currentBids} / {props.numCards}</Text>
     </View>
   )
 }
@@ -470,7 +469,7 @@ function ScoresScreen({ navigation, route }) {
       <View style={styles.scoreCardColumn2}>
         <Text style={styles.scoreCardScore}>{bids[i]}</Text>
       </View>
-      <View style={styles.scoreCardColumn2}>
+      <View style={styles.scoreCardColumn3}>
         <Text style={styles.scoreCardScore}>{scores[i]}</Text>
       </View>
     </View>
@@ -502,7 +501,7 @@ function ScoresScreen({ navigation, route }) {
           <View style={styles.scoreCardColumn2}>
             <Text style={styles.headerText}>Bid</Text>
           </View>
-          <View style={styles.scoreCardColumn2}>
+          <View style={styles.scoreCardColumn3}>
             <Text style={styles.headerText}>Score</Text>
           </View>
         </View>
@@ -569,13 +568,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   scoreCardColumn1: {
-    flex: 3,
+    flex: 4,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   scoreCardColumn2: {
     flex: 2,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scoreCardColumn3: {
+    flex: 3,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
