@@ -84,7 +84,7 @@ function Turn(props) {
 
   const processBid = () => {
     // Gets the current text from the input field and converts it to a number that we can work with
-    let bid = parseInt(text);
+    let bid = Math.abs(parseInt(text));
     // Validates that the bid complies with the rules if it's the last players turn
     if (props.currentPlayerIndex == props.dealerIndex) {
       if (bid + props.currentBids == props.numCards) {
